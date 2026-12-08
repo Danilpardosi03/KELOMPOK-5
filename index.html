@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Asisten Pengecek Struktur & Format Laporan Akademik</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: #111317;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background-color: #1c2026;
+      border: 1px solid #2d333b;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    h1 { margin: 0 0 6px 0; font-size: 22px; color: #ffffff; }
+    .subtitle { margin: 0 0 22px 0; font-size: 13px; color: #9ca3af; }
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    label { font-size: 14px; font-weight: 600; min-width: 115px; color: #f3f4f6; }
+    select, textarea {
+      background-color: #262b33;
+      color: #f3f4f6;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    select { flex: 1; min-width: 240px; }
+    textarea {
+      width: 100%;
+      resize: vertical;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    button {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background-color: #1d4ed8; }
+    button:disabled { background-color: #4b5563; cursor: not-allowed; }
+    .btn-secondary {
+      background-color: #374151;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+    .btn-secondary:hover { background-color: #4b5563; }
+    .badge-target {
+      font-size: 12px;
+      color: #93c5fd;
+      background: #1e3a8a33;
+      border: 1px solid #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #262b33;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+    .output-box {
+      background-color: #16191e;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 150px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+    .section-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Asisten Pengecek Struktur & Format Laporan Akademik</h1>
+    <p class="subtitle">Eksperimen TP6 — Lokal Ollama API (Tanpa mengirim data sensitif ke cloud | Temperature: 0)</p>
+
+    <div class="row">
+      <label for="modelSelect">Pilih Model:</label>
+      <select id="modelSelect">
+        <option value="qwen2.5:7b">qwen2.5:7b (Model Utama — Akurat & Bahasa Indonesia)</option>
+        <option value="llama3.2:3b">llama3.2:3b (Baseline — Model Ringan & Cepat)</option>
+      </select>
+      <button id="runBtn" onclick="periksaLaporan()">Periksa Struktur Laporan</button>
+    </div>
+
+    <div class="row">
+      <label for="presetSelect">Kasus Uji TP6:</label>
+      <select id="presetSelect" onchange="muatKasusUji()">
+        <option value="TC-01">TC-01 — Struktur Bab Valid (Positive Case)</option>
+        <option value="TC-02">TC-02 — Struktur Bab Tidak Lengkap (Structural Error)</option>
+        <option value="TC-03">TC-03 — Abstrak Tidak Utuh & Bahasa Non-Baku</option>
+        <option value="TC-04">TC-04 — Ketidakkonsistenan Format Sitasi (APA vs IEEE)</option>
+        <option value="TC-05">TC-05 — Daftar Pustaka IEEE Valid (Uji Jebakan)</option>
+        <option value="CUSTOM">Input Manual Bebas</option>
+      </select>
+      <span id="targetBadge" class="badge-target">Target: Sesuai</span>
+    </div>
+
+    <span class="section-label">Aturan Acuan Pedoman Simulasi:</span>
+    <textarea id="aturanInput" rows="2"></textarea>
+
+    <span class="section-label">Teks Draf Laporan Akademik (Sintetis):</span>
+    <textarea id="laporanInput" rows="6"></textarea>
+
+    <div class="status-bar">
+      <span id="statusText">Status: Siap menguji</span>
+      <div>
+        <span id="latencyText" style="margin-right: 12px;">Waktu Respons (Latency): -</span>
+        <button class="btn-secondary" onclick="salinLog()">Salin Log Hasil</button>
+      </div>
+    </div>
+
+    <span class="section-label">Output JSON Terstruktur dari Model:</span>
+    <div id="outputBox" class="output-box">Pilih model dan kasus uji, lalu klik "Periksa Struktur Laporan".</div>
+  </div>
+
+  <script>
+    const DATASET_UJI = {
+      "TC-01": {
+        target: "Sesuai",
+        aturan: "Struktur wajib memuat BAB I PENDAHULUAN (1.1 Latar Belakang, 1.2 Rumusan Masalah, 1.3 Tujuan Penelitian), BAB II TINJAUAN PUSTAKA, dan BAB III METODOLOGI PENELITIAN secara berurutan.",
+        teks: "BAB I PENDAHULUAN\n1.1 Latar Belakang\n1.2 Rumusan Masalah\n1.3 Tujuan Penelitian\nBAB II TINJAUAN PUSTAKA\n2.1 Konsep Kecerdasan Buatan\n2.2 Large Language Model\nBAB III METODOLOGI PENELITIAN\n3.1 Tahapan Pengumpulan Data\n3.2 Skenario Pengujian"
+      },
+      "TC-02": {
+        target: "Perlu Revisi",
+        aturan: "Struktur wajib memuat BAB I PENDAHULUAN (1.1 Latar Belakang, 1.2 Rumusan Masalah, 1.3 Tujuan Penelitian), BAB II TINJAUAN PUSTAKA, dan BAB III METODOLOGI PENELITIAN secara berurutan.",
+        teks: "BAB I PENDAHULUAN\n1.1 Latar Belakang\n1.3 Tujuan Penelitian\nBAB II TINJAUAN PUSTAKA\n2.1 Penelitian Terdahulu\nBAB IV HASIL DAN PEMBAHASAN"
+      },
+      "TC-03": {
+        target: "Perlu Revisi",
+        aturan: "Abstrak wajib menggunakan bahasa Indonesia akademik yang baku dan memuat tiga komponen: tujuan penelitian, metode penelitian, serta hasil atau kesimpulan.",
+        teks: "ABSTRAK: Penelitian ini dibikin karena banyak mahasiswa yang masih bingung sama aturan penulisan laporan. Jadi di sini penulis pengen merancang aplikasi asisten otomatis biar gampang ngecek format teks laporan."
+      },
+      "TC-04": {
+        target: "Perlu Revisi",
+        aturan: "Daftar pustaka wajib menggunakan gaya sitasi IEEE secara konsisten dengan penomoran kurung siku [1], nama penulis, judul dalam tanda kutip, nama jurnal/prosiding, dan tahun terbit.",
+        teks: "DAFTAR PUSTAKA\n[1] A. Pratama, \"Evaluasi Model Bahasa Lokal untuk Teks Akademik,\" Jurnal Teknologi Informasi, vol. 12, no. 2, pp. 45-52, 2025.\nSari, D. P. (2024). Panduan Penulisan Karya Ilmiah Modern. Penerbit Nusantara."
+      },
+      "TC-05": {
+        target: "Sesuai",
+        aturan: "Daftar pustaka wajib menggunakan gaya sitasi IEEE secara konsisten dengan penomoran kurung siku [1], nama penulis, judul dalam tanda kutip, nama jurnal/prosiding, dan tahun terbit.",
+        teks: "DAFTAR PUSTAKA\n[1] R. Hidayat dan S. Wulandari, \"Analisis Performa Inferensi LLM pada Perangkat Lokal,\" Jurnal Sistem Cerdas, vol. 8, no. 1, pp. 10-18, 2025.\n[2] B. Santoso, \"Klasifikasi Struktur Dokumen Digital Berbasis NLP,\" Prosiding Seminar Nasional Informatika, pp. 112-119, 2024."
+      }
+    };
+
+    const SYSTEM_PROMPT = `Anda adalah AI Asisten Validator Struktur dan Format Laporan Akademik.
+Tugas Anda HANYA memeriksa TEKS LAPORAN berdasarkan ATURAN ACUAN yang diberikan pengguna.
+Jangan mengarang aturan baru di luar ATURAN ACUAN.
+Anda WAJIB membalas hanya dalam format JSON valid dengan kunci persis sebagai berikut:
+{
+  "status_validasi": "Sesuai" atau "Perlu Revisi",
+  "daftar_temuan": ["daftar kesalahan yang ditemukan, atau [] jika sesuai"],
+  "rekomendasi_perbaikan": ["saran perbaikan singkat untuk tiap temuan, atau [] jika sesuai"]
+}`;
+
+    let logTerakhir = "";
+
+    function muatKasusUji() {
+      const id = document.getElementById("presetSelect").value;
+      const badge = document.getElementById("targetBadge");
+      if (DATASET_UJI[id]) {
+        document.getElementById("aturanInput").value = DATASET_UJI[id].aturan;
+        document.getElementById("laporanInput").value = DATASET_UJI[id].teks;
+        badge.textContent = "Target: " + DATASET_UJI[id].target;
+      } else {
+        document.getElementById("aturanInput").value = "";
+        document.getElementById("laporanInput").value = "";
+        badge.textContent = "Target: Manual";
+      }
+    }
+
+    async function periksaLaporan() {
+      const model = document.getElementById("modelSelect").value;
+      const idUji = document.getElementById("presetSelect").value;
+      const aturan = document.getElementById("aturanInput").value.trim();
+      const teks = document.getElementById("laporanInput").value.trim();
+      const runBtn = document.getElementById("runBtn");
+      const statusText = document.getElementById("statusText");
+      const latencyText = document.getElementById("latencyText");
+      const outputBox = document.getElementById("outputBox");
+
+      if (!teks || !aturan) {
+        alert("Aturan acuan dan teks laporan tidak boleh kosong.");
+        return;
+      }
+
+      runBtn.disabled = true;
+      statusText.textContent = `Status: Memproses dengan ${model}...`;
+      latencyText.textContent = "Waktu Respons (Latency): menghitung...";
+      outputBox.textContent = "Sedang melakukan inferensi lokal di Ollama...";
+
+      const userPrompt = `ATURAN ACUAN:\n${aturan}\n\nTEKS LAPORAN:\n${teks}`;
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch("http://localhost:11434/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: model,
+            system: SYSTEM_PROMPT,
+            prompt: userPrompt,
+            format: "json",
+            stream: false,
+            options: { temperature: 0 }
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} — Pastikan Ollama aktif dan OLLAMA_ORIGINS=* sudah diatur.`);
+        }
+
+        const data = await response.json();
+        const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(2);
+
+        let formattedOutput = data.response;
+        try {
+          const parsed = JSON.parse(data.response);
+          formattedOutput = JSON.stringify(parsed, null, 2);
+        } catch (e) {}
+
+        statusText.textContent = `Status: Selesai (${model})`;
+        latencyText.textContent = `Waktu Respons (Latency): ${elapsedSec} detik`;
+        outputBox.textContent = formattedOutput;
+
+        logTerakhir = `Model: ${model} | ID: ${idUji} | Latency: ${elapsedSec}s\nOutput:\n${formattedOutput}`;
+      } catch (err) {
+        statusText.textContent = "Status: Gagal terhubung ke Ollama";
+        latencyText.textContent = "Waktu Respons (Latency): -";
+        outputBox.textContent = "Error: " + err.message;
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    function salinLog() {
+      if (!logTerakhir) {
+        alert("Belum ada hasil pengujian untuk disalin.");
+        return;
+      }
+      navigator.clipboard.writeText(logTerakhir);
+      alert("Log hasil uji berhasil disalin ke clipboard!");
+    }
+
+    muatKasusUji();
+  </script>
+</body>
+</html>
