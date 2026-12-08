@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hasil Pemeriksaan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <a class="back" href="{{ url_for('index') }}">← Kembali</a>
+    <section class="hero">
+      <div class="eyebrow">HASIL PEMERIKSAAN</div>
+      <h1>{{ result.filename }}</h1>
+      <p>Ringkasan pemeriksaan struktur laporan akademik.</p>
+    </section>
+
+    <section class="panel">
+      <div class="status {{ 'ok' if result.status == 'LULUS' else 'warning' }}">{{ result.status }}</div>
+      <h2>Temuan pemeriksaan</h2>
+      {% if result.issues %}
+        <ul class="issues">{% for issue in result.issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+      {% else %}
+        <p>Semua pemeriksaan struktur yang ditetapkan berhasil dilewati.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Ringkasan dokumen</h2>
+      <p><strong>BAB terdeteksi:</strong> {{ result.chapters_found|join(", ") if result.chapters_found else "Belum ada" }}</p>
+      <p><strong>Subbab terdeteksi:</strong> {{ result.subsections_found|join(", ") if result.subsections_found else "Belum ada" }}</p>
+      <h3>Aspek yang diperiksa</h3>
+      <ul>{% for item in result.checked_items %}<li>{{ item }}</li>{% endfor %}</ul>
+    </section>
+
+    <section class="panel">
+      <h2>Penjelasan AI (Ollama)</h2>
+      <p class="ai-text">{{ result.ai_explanation }}</p>
+    </section>
+  </main>
+</body>
+</html>
