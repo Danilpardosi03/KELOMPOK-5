@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Asisten Pemeriksa Laporan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">AI ACADEMIC ASSISTANT</div>
+      <h1>AI Asisten Pengecek Struktur dan Format Laporan Akademik</h1>
+      <p>Unggah dokumen laporan untuk memeriksa kelengkapan BAB, subbab, urutan, dan hierarki.</p>
+    </section>
+
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+    <section class="panel">
+      <h2>Unggah Dokumen</h2>
+      <form action="{{ url_for('baca_dokumen') }}" method="post" enctype="multipart/form-data">
+        <label for="dokumen">Pilih file laporan (DOCX atau TXT)</label>
+        <input id="dokumen" type="file" name="dokumen" accept=".docx,.txt" required>
+        <p class="hint">Ukuran maksimal 10 MB.</p>
+        <button type="submit">Periksa Dokumen</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Aspek yang diperiksa</h2>
+      <ol>
+        <li>Kelengkapan BAB I sampai BAB V</li>
+        <li>Urutan BAB</li>
+        <li>Kelengkapan subbab sesuai Master Structure</li>
+        <li>Urutan penomoran subbab</li>
+        <li>Konsistensi hierarki BAB dan subbab</li>
+      </ol>
+      <p class="hint">Aplikasi ini memeriksa struktur dokumen, bukan menilai kebenaran isi teori, font, atau margin.</p>
+    </section>
+  </main>
+</body>
+</html>
