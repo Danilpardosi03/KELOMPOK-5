@@ -1,0 +1,42 @@
+[
+  {
+    "id_uji": "TC-01",
+    "kategori_uji": "Struktur Bab Valid",
+    "aturan_acuan": "Struktur wajib memuat BAB I PENDAHULUAN (1.1 Latar Belakang, 1.2 Rumusan Masalah, 1.3 Tujuan Penelitian), BAB II TINJAUAN PUSTAKA, dan BAB III METODOLOGI PENELITIAN secara berurutan.",
+    "teks_input": "BAB I PENDAHULUAN\n1.1 Latar Belakang\n1.2 Rumusan Masalah\n1.3 Tujuan Penelitian\nBAB II TINJAUAN PUSTAKA\n2.1 Konsep Kecerdasan Buatan\n2.2 Large Language Model\nBAB III METODOLOGI PENELITIAN\n3.1 Tahapan Pengumpulan Data\n3.2 Skenario Pengujian",
+    "target_ekspektasi": "Sesuai",
+    "catatan_ground_truth": "Semua bab utama dan sub-bab wajib pada BAB I sudah lengkap dan berurutan."
+  },
+  {
+    "id_uji": "TC-02",
+    "kategori_uji": "Struktur Bab Tidak Lengkap",
+    "aturan_acuan": "Struktur wajib memuat BAB I PENDAHULUAN (1.1 Latar Belakang, 1.2 Rumusan Masalah, 1.3 Tujuan Penelitian), BAB II TINJAUAN PUSTAKA, dan BAB III METODOLOGI PENELITIAN secara berurutan.",
+    "teks_input": "BAB I PENDAHULUAN\n1.1 Latar Belakang\n1.3 Tujuan Penelitian\nBAB II TINJAUAN PUSTAKA\n2.1 Penelitian Terdahulu\nBAB IV HASIL DAN PEMBAHASAN",
+    "target_ekspektasi": "Perlu Revisi",
+    "catatan_ground_truth": "Sub-bab 1.2 Rumusan Masalah terlewat dan BAB III Metodologi Penelitian tidak ditemukan."
+  },
+  {
+    "id_uji": "TC-03",
+    "kategori_uji": "Abstrak Tidak Utuh & Bahasa Non-Baku",
+    "aturan_acuan": "Abstrak wajib menggunakan bahasa Indonesia akademik yang baku dan memuat tiga komponen: tujuan penelitian, metode penelitian, serta hasil atau kesimpulan.",
+    "teks_input": "ABSTRAK: Penelitian ini dibikin karena banyak mahasiswa yang masih bingung sama aturan penulisan laporan. Jadi di sini penulis pengen merancang aplikasi asisten otomatis biar gampang ngecek format teks laporan.",
+    "target_ekspektasi": "Perlu Revisi",
+    "catatan_ground_truth": "Menggunakan kata tidak baku (dibikin, sama, pengen, biar, gampang) serta tidak mencantumkan metode maupun hasil penelitian."
+  },
+  {
+    "id_uji": "TC-04",
+    "kategori_uji": "Ketidakkonsistenan Format Sitasi",
+    "aturan_acuan": "Daftar pustaka wajib menggunakan gaya sitasi IEEE secara konsisten dengan penomoran kurung siku [1], nama penulis, judul dalam tanda kutip, nama jurnal/prosiding, dan tahun terbit.",
+    "teks_input": "DAFTAR PUSTAKA\n[1] A. Pratama, \"Evaluasi Model Bahasa Lokal untuk Teks Akademik,\" Jurnal Teknologi Informasi, vol. 12, no. 2, pp. 45-52, 2025.\nSari, D. P. (2024). Panduan Penulisan Karya Ilmiah Modern. Penerbit Nusantara.",
+    "target_ekspektasi": "Perlu Revisi",
+    "catatan_ground_truth": "Referensi kedua menggunakan gaya APA (nama belakang, tahun dalam kurung) dan tidak memakai nomor kurung siku gaya IEEE."
+  },
+  {
+    "id_uji": "TC-05",
+    "kategori_uji": "Daftar Pustaka IEEE Valid (Uji Jebakan)",
+    "aturan_acuan": "Daftar pustaka wajib menggunakan gaya sitasi IEEE secara konsisten dengan penomoran kurung siku [1], nama penulis, judul dalam tanda kutip, nama jurnal/prosiding, dan tahun terbit.",
+    "teks_input": "DAFTAR PUSTAKA\n[1] R. Hidayat dan S. Wulandari, \"Analisis Performa Inferensi LLM pada Perangkat Lokal,\" Jurnal Sistem Cerdas, vol. 8, no. 1, pp. 10-18, 2025.\n[2] B. Santoso, \"Klasifikasi Struktur Dokumen Digital Berbasis NLP,\" Prosiding Seminar Nasional Informatika, pp. 112-119, 2024.",
+    "target_ekspektasi": "Sesuai",
+    "catatan_ground_truth": "Kedua referensi sudah mengikuti format penomoran, tanda kutip judul, nama publikasi, dan tahun sesuai gaya IEEE."
+  }
+]
